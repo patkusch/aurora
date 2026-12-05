@@ -2,6 +2,11 @@
 
 What changed and when, newest first. This project does not have numbered releases, so the entries are grouped by month.
 
+## 2026-12
+
+- esbuild updated to 0.28, and other packages within their current ranges.
+- Dependabot now keeps the Docker base image on the chosen Node release.
+
 ## 2026-10
 
 - Dependencies updated within their allowed ranges, except the Gemini client. The README now says Node 22 or later, not 18+.
