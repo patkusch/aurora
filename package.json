@@ -6,6 +6,7 @@
   },
   "version": "0.0.0",
   "description": "Finds contradictions between separately approved design documents, and shows the lines behind each one.",
+  "license": "MIT",
   "author": "patkusch",
   "repository": {
     "type": "git",
