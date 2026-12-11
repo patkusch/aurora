@@ -7,6 +7,7 @@
   "version": "0.0.0",
   "description": "Finds contradictions between separately approved design documents, and shows the lines behind each one.",
   "license": "MIT",
+  "keywords": ["requirements-engineering", "document-analysis", "provenance", "healthcare-it"],
   "author": "patkusch",
   "repository": {
     "type": "git",
