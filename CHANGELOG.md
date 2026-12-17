@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- A citation whose line was not a whole number (such as 1.5) or that had no quote crashed the citation check, so the whole analysis failed. It is now marked unverified.
 - esbuild updated to 0.28, and other packages within their current ranges.
 - Dependabot now keeps the Docker base image on the chosen Node release.
 

@@ -252,3 +252,15 @@ describe('SAMPLE_RESULTS — the demo shown on load must itself be true', () => 
     assert.deepEqual(uncited, [], 'a finding with no citation is an assertion, not evidence');
   });
 });
+
+describe('verifyCitationAgainstSource — odd citations from the model', () => {
+  test('a line that is not a whole number, or a missing quote, is rejected and does not crash', () => {
+    const file = Object.keys(CORPUS_FILES)[0];
+    for (const line of [1.5, Number.NaN, '3a' as unknown as number]) {
+      assert.equal(verifyCitationAgainstSource(citation({ file, line, verbatim_excerpt: 'Functional' })).verified, false, String(line));
+    }
+    for (const excerpt of [undefined, null, 42]) {
+      assert.equal(verifyCitationAgainstSource(citation({ file, line: 1, verbatim_excerpt: excerpt as unknown as string })).verified, false, String(excerpt));
+    }
+  });
+});

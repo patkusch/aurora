@@ -169,7 +169,9 @@ export function verifyCitationAgainstSource(citation: Citation): { verified: boo
   const lines = file.content.split('\n');
   const lineIndex = citation.line - 1;
 
-  if (lineIndex < 0 || lineIndex >= lines.length) {
+  // The model writes these, so they can be anything: 1.5, "3a", or no quote at all.
+  // Any of those used to reach lines[...] or .trim() and crash the whole check.
+  if (!Number.isInteger(lineIndex) || lineIndex < 0 || lineIndex >= lines.length || typeof citation.verbatim_excerpt !== 'string') {
     return { verified: false };
   }
 
