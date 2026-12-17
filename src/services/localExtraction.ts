@@ -82,6 +82,21 @@ export function parseLenientJson<T>(rawText: string, fallback: T): T {
   return fallback;
 }
 
+/**
+ * The prompts ask for a JSON array, but a model in JSON mode sometimes wraps it:
+ * {"findings": [...]}. Unwrap an object whose only list is the answer; anything
+ * else is not a list. Before, the server called .sort() on the object and the
+ * whole analysis failed with a 500.
+ */
+export function asList(parsed: unknown): any[] {
+  if (Array.isArray(parsed)) return parsed;
+  if (parsed && typeof parsed === 'object') {
+    const lists = Object.values(parsed as Record<string, unknown>).filter(Array.isArray);
+    if (lists.length === 1) return lists[0] as any[];
+  }
+  return [];
+}
+
 export interface LocalExtractionOutcome {
   requirements: any[];
   /** Set when Pass 1 could not be used and must fall back to Gemini. */
@@ -112,7 +127,7 @@ export function readOllamaResult(status: number, body: any, model: string): Loca
   }
 
   const parsed = parseLenientJson<unknown>(body?.response ?? '', []);
-  const requirements = (Array.isArray(parsed) ? parsed : [])
+  const requirements = asList(parsed)
     .filter((r) => r && typeof r === 'object')
     // Gemini's JSON mode returns line numbers as numbers; Gemma often writes
     // "12". The verifier rightly insists on an integer, so every local

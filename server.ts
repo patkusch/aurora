@@ -7,6 +7,7 @@ import {
   OLLAMA_GENERATE_URL,
   buildOllamaRequest,
   localModelName,
+  asList,
   parseLenientJson,
   readOllamaResult,
 } from './src/services/localExtraction.ts';
@@ -124,7 +125,7 @@ Return ONLY a valid JSON array of objects with the following structure:
         }
       });
 
-      extractedRequirements = parseLenientJson(pass1Response.text || '', []);
+      extractedRequirements = asList(parseLenientJson(pass1Response.text || '', []));
     }
 
     // Check if any requirements came from Teams chat
@@ -183,7 +184,7 @@ EVERY finding MUST cite at least two citations with exact FILENAME:LINENO and ve
       }
     });
 
-    findings = parseLenientJson(pass2Response.text || '', []);
+    findings = asList(parseLenientJson(pass2Response.text || '', []));
 
     // ----------------------------------------------------
     // PASS 3: Walkthrough Agenda Generation
@@ -217,7 +218,7 @@ Return ONLY a valid JSON array of agenda items matching the findings:
       }
     });
 
-    agenda = parseLenientJson(pass3Response.text || '', []);
+    agenda = asList(parseLenientJson(pass3Response.text || '', []));
 
     // Stabilise finding IDs. The model assigns F-01.. in whatever order it
     // emits, so the same conflict can be F-02 on one run and F-03 on the next —

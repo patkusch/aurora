@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   DEFAULT_LOCAL_MODEL,
+  asList,
   buildOllamaRequest,
   localModelName,
   readOllamaResult,
@@ -82,5 +83,25 @@ describe('reading the Ollama reply', () => {
     const r = readOllamaResult(200, { done_reason: 'stop', response }, 'gemma3');
     assert.equal(r.requirements[0].source_line, 'line 7');
     assert.equal(verifyRequirementSource(r.requirements[0]), false);
+  });
+});
+
+describe('replies that wrap the list in an object', () => {
+  test('a list inside a one-key object is used, and anything else gives an empty list', () => {
+    const rows = [{ id: 'R1' }, { id: 'R2' }];
+    assert.deepEqual(asList(rows), rows);
+    assert.deepEqual(asList({ findings: rows }), rows);
+    assert.deepEqual(asList({ findings: rows, note: 'x' }), rows);
+    assert.deepEqual(asList({ a: rows, b: rows }), []);
+    assert.deepEqual(asList({ error: 'nope' }), []);
+    assert.deepEqual(asList('text'), []);
+    assert.deepEqual(asList(null), []);
+  });
+
+  test('a local reply wrapped as {"requirements": [...]} is read instead of falling back', () => {
+    const body = { response: JSON.stringify({ requirements: [{ id: 'R1', source_line: '3' }] }) };
+    const out = readOllamaResult(200, body, 'gemma3');
+    assert.equal(out.warning, undefined);
+    assert.equal(out.requirements[0].source_line, 3);
   });
 });

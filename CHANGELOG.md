@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- A model reply that wrapped its list in an object, such as {"findings": [...]}, made the server fail with an error, and made the local Gemma path fall back to the cloud. The list inside is now used.
 - A quote that added invented words around a real line was marked verified, because the check also accepted the line being inside the quote. A quote must now be part of the line; one copied with its file and line prefix still counts.
 - A citation whose line was not a whole number (such as 1.5) or that had no quote crashed the citation check, so the whole analysis failed. It is now marked unverified.
 - esbuild updated to 0.28, and other packages within their current ranges.
