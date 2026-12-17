@@ -178,7 +178,8 @@ export function verifyCitationAgainstSource(citation: Citation): { verified: boo
   const actualLine = lines[lineIndex];
   // Check if verbatim excerpt is a substring of the actual line (ignoring extra whitespace)
   const normalizedActual = actualLine.trim().toLowerCase();
-  const normalizedExcerpt = citation.verbatim_excerpt.trim().toLowerCase();
+  // A quote copied straight from the prompt may still carry its "FILE:LINE| " prefix.
+  const normalizedExcerpt = citation.verbatim_excerpt.trim().replace(/^\S+?:\d+\|\s?/, '').trim().toLowerCase();
 
   // Both directions of containment go vacuously true against an empty string,
   // and the corpus is markdown — it is mostly blank lines. So a fabricated quote
@@ -189,8 +190,9 @@ export function verifyCitationAgainstSource(citation: Citation): { verified: boo
     return { verified: false, actualLineText: actualLine };
   }
 
+  // The quote must be part of the line. The other way round (the line inside the
+  // quote) let a short real line padded with invented words pass as verbatim.
   const isMatch = normalizedActual.includes(normalizedExcerpt) ||
-                  normalizedExcerpt.includes(normalizedActual) ||
                   // Handle fuzzy substring containment
                   normalizedActual.replace(/\s+/g, ' ').includes(normalizedExcerpt.replace(/\s+/g, ' '));
 

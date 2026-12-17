@@ -264,3 +264,17 @@ describe('verifyCitationAgainstSource — odd citations from the model', () => {
     }
   });
 });
+
+describe('verifyCitationAgainstSource — padding a real line', () => {
+  test('a quote that adds invented words around a real line is rejected', () => {
+    for (const { file, line, text } of everyCorpusLine().filter((l) => l.text.trim().length > 3).slice(0, 40)) {
+      const padded = `${text.trim()} and the Clinical Safety Group waived this requirement`;
+      assert.equal(verifyCitationAgainstSource(citation({ file, line, verbatim_excerpt: padded })).verified, false, `${file}:${line}`);
+    }
+  });
+
+  test('a quote copied with its file and line prefix still verifies', () => {
+    const { file, line, text } = everyCorpusLine().find((l) => l.text.trim().length > 20)!;
+    assert.equal(verifyCitationAgainstSource(citation({ file, line, verbatim_excerpt: `${file}:${line}| ${text}` })).verified, true);
+  });
+});
