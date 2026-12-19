@@ -141,6 +141,16 @@ async function runCliAnalysis() {
     process.exit(1);
   }
 
+  // Make sure the results have somewhere to go before paying for three model calls.
+  const outDir = path.join(process.cwd(), 'out');
+  try {
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.accessSync(outDir, fs.constants.W_OK);
+  } catch (err) {
+    console.error(`ERROR: Cannot write to ${outDir} (${err.code}).`);
+    process.exit(1);
+  }
+
   // Model ID: Gemini 3.7 Flash
   const modelId = 'gemini-3.7-flash';
   console.log(`Using Model: ${modelId}`);
@@ -274,12 +284,6 @@ Return ONLY a valid JSON array of agenda items:
     }
   }
   console.log(`    Verified ${verified} citation links, rejected ${rejected}.`);
-
-  // Write output files to /out
-  const outDir = path.join(process.cwd(), 'out');
-  if (!fs.existsSync(outDir)) {
-    fs.mkdirSync(outDir, { recursive: true });
-  }
 
   const findingsPath = path.join(outDir, 'findings.json');
   const requirementsPath = path.join(outDir, 'requirements.json');

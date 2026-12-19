@@ -48,4 +48,12 @@ describe('analyse.js', () => {
     assert.deepEqual(out('findings.json')[0].citations.map((c: any) => c.verified), [true, true, false, false]);
     assert.match(r.stdout, /Verified 2 citation links, rejected 2/);
   });
+
+  test('an output folder that cannot be made stops the run before any model call', () => {
+    writeFileSync(join(dir, 'out'), 'a file, not a folder');
+    const r = run([], [], []);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Cannot write to .*out/);
+    assert.equal(existsSync(join(dir, 'calls')), false, 'no model call was made');
+  });
 });
