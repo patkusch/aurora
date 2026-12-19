@@ -36,4 +36,16 @@ describe('analyse.js', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(['requirements', 'findings', 'agenda'].map((n) => out(`${n}.json`).length), [1, 1, 1]);
   });
+
+  test('a quote is checked as the app checks it, and a made-up one is marked', () => {
+    const r = run([], [finding(
+      { file: FILE, line: 1, verbatim_excerpt: LINE },
+      { file: FILE, line: 1, verbatim_excerpt: `${FILE}:1| ${LINE}` },
+      { file: FILE, line: 1, verbatim_excerpt: 'nobody ever wrote this' },
+      { file: FILE, line: 1, verbatim_excerpt: 42 },
+    )], []);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(out('findings.json')[0].citations.map((c: any) => c.verified), [true, true, false, false]);
+    assert.match(r.stdout, /Verified 2 citation links, rejected 2/);
+  });
 });

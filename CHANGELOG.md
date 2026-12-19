@@ -4,6 +4,7 @@ What changed and when, newest first. This project does not have numbered release
 
 ## 2026-12
 
+- `npm run analyse` had its own copy of the quote check. It crashed on a quote that was not text, turned down quotes copied with their file and line, and did not mark the ones that failed. It now uses the app's check and says how many it rejected.
 - `npm run analyse` crashed after its three model calls if a reply wrapped its list in an object, such as {"findings": [...]}. The list inside is now used, as in the app.
 - A model reply that wrapped its list in an object, such as {"findings": [...]}, made the server fail with an error, and made the local Gemma path fall back to the cloud. The list inside is now used.
 - A quote that added invented words around a real line was marked verified, because the check also accepted the line being inside the quote. A quote must now be part of the line; one copied with its file and line prefix still counts.

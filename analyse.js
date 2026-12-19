@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import { verifyCitationAgainstSource } from './src/data/corpus.ts';
 import { asList, parseLenientJson } from './src/services/localExtraction.ts';
 
 dotenv.config();
@@ -262,24 +263,17 @@ Return ONLY a valid JSON array of agenda items:
 
   // Programmatic verification
   console.log('\n--> Verifying citations against source corpus files...');
-  let verifiedCitations = 0;
+  let verified = 0;
+  let rejected = 0;
   for (const finding of findings) {
-    for (const cit of finding.citations || []) {
-      const file = CORPUS_FILES[cit.file];
-      if (file) {
-        const lines = file.split('\n');
-        const line = lines[cit.line - 1] || '';
-        const excerpt = (cit.verbatim_excerpt || '').toLowerCase().trim();
-        // Every line contains the empty string, so an excerpt the model omitted
-        // would otherwise be counted as a verified citation.
-        if (excerpt && line.toLowerCase().includes(excerpt)) {
-          cit.verified = true;
-          verifiedCitations++;
-        }
-      }
+    for (const cit of asList(finding?.citations)) {
+      if (!cit || typeof cit !== 'object') continue;
+      cit.verified = verifyCitationAgainstSource(cit).verified;
+      if (cit.verified) verified++;
+      else rejected++;
     }
   }
-  console.log(`    Verified ${verifiedCitations} citation links.`);
+  console.log(`    Verified ${verified} citation links, rejected ${rejected}.`);
 
   // Write output files to /out
   const outDir = path.join(process.cwd(), 'out');
