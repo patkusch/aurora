@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import { asList, parseLenientJson } from './src/services/localExtraction.ts';
 
 dotenv.config();
 
@@ -128,37 +129,6 @@ function getPrefixedCorpus() {
   return chunks.join('\n');
 }
 
-function parseLenientJson(rawText, fallback) {
-  try {
-    if (!rawText) return fallback;
-    let clean = rawText.trim();
-    if (clean.startsWith('```')) {
-      clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-    }
-    try {
-      return JSON.parse(clean);
-    } catch {
-      const firstBracket = clean.indexOf('[');
-      const firstBrace = clean.indexOf('{');
-      let startIdx = -1;
-      let endIdx = -1;
-      if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
-        startIdx = firstBracket;
-        endIdx = clean.lastIndexOf(']');
-      } else if (firstBrace !== -1) {
-        startIdx = firstBrace;
-        endIdx = clean.lastIndexOf('}');
-      }
-      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
-        return JSON.parse(clean.substring(startIdx, endIdx + 1));
-      }
-    }
-  } catch (err) {
-    console.error('Parse error:', err.message);
-  }
-  return fallback;
-}
-
 async function runCliAnalysis() {
   console.log('====================================================');
   console.log('   Aurora Requirements Conflict Engine — CLI Runner  ');
@@ -214,7 +184,7 @@ Return ONLY a valid JSON array of objects:
     config: { temperature: 0.1, responseMimeType: 'application/json' }
   });
 
-  const requirements = parseLenientJson(pass1Res.text || '', []);
+  const requirements = asList(parseLenientJson(pass1Res.text || '', []));
   console.log(`    Extracted ${requirements.length} atomic requirements.`);
 
   // PASS 2: Detect
@@ -259,7 +229,7 @@ EVERY finding MUST cite at least two citations with exact FILENAME:LINENO and ve
     config: { temperature: 0.1, responseMimeType: 'application/json' }
   });
 
-  const findings = parseLenientJson(pass2Res.text || '', []);
+  const findings = asList(parseLenientJson(pass2Res.text || '', []));
   console.log(`    Identified ${findings.length} findings.`);
 
   // PASS 3: Agenda
@@ -287,7 +257,7 @@ Return ONLY a valid JSON array of agenda items:
     config: { temperature: 0.1, responseMimeType: 'application/json' }
   });
 
-  const agenda = parseLenientJson(pass3Res.text || '', []);
+  const agenda = asList(parseLenientJson(pass3Res.text || '', []));
   console.log(`    Generated ${agenda.length} walkthrough agenda items.`);
 
   // Programmatic verification

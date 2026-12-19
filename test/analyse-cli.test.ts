@@ -1,0 +1,39 @@
+// `npm run analyse`, run as a person would, with a stand-in for the model.
+import { test, describe, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { CORPUS_FILES } from '../src/data/corpus.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const [FILE] = Object.keys(CORPUS_FILES);
+const LINE = CORPUS_FILES[FILE].content.split('\n')[0];
+
+describe('analyse.js', () => {
+  let dir: string;
+  beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'aurora-cli-')); });
+  afterEach(() => { rmSync(dir, { recursive: true, force: true }); });
+
+  const run = (...replies: unknown[]) =>
+    spawnSync(process.execPath, ['--import', join(ROOT, 'test/helpers/stub-genai.mjs'), join(ROOT, 'analyse.js')], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, GEMINI_API_KEY: 'test', STUB_CALLS: join(dir, 'calls'), STUB_REPLIES: JSON.stringify(replies.map((r) => JSON.stringify(r))) },
+    });
+  const out = (name: string) => JSON.parse(readFileSync(join(dir, 'out', name), 'utf8'));
+  const finding = (...citations: unknown[]) => ({ id: 'F-01', title: 't', citations });
+
+  test('a reply that wraps its list in an object is read, not crashed on', () => {
+    const r = run(
+      { requirements: [{ id: 'R1' }] },
+      { findings: [finding({ file: FILE, line: 1, verbatim_excerpt: LINE })] },
+      { agenda: [{ finding_id: 'F-01' }] },
+    );
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(['requirements', 'findings', 'agenda'].map((n) => out(`${n}.json`).length), [1, 1, 1]);
+  });
+});
