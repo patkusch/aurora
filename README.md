@@ -23,7 +23,7 @@
 [![Model](https://img.shields.io/badge/Gemini_3.7_Flash-1A1A1A?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![License](https://img.shields.io/badge/License-MIT-1A1A1A?style=for-the-badge)](./LICENSE)
 [![Status](https://img.shields.io/badge/provenance-verified_in_code-2ea043?style=for-the-badge)](#what-is-verified-and-what-isnt)
-[![Tests](https://img.shields.io/badge/verifier_tests-22-2ea043?style=for-the-badge)](#the-verifier-is-itself-tested--and-it-was-wrong)
+[![Tests](https://img.shields.io/badge/verifier_tests-25-2ea043?style=for-the-badge)](#the-verifier-is-itself-tested--and-it-was-wrong)
 [![CI](https://github.com/patkusch/aurora/actions/workflows/ci.yml/badge.svg)](https://github.com/patkusch/aurora/actions/workflows/ci.yml)
 
 </div>
@@ -159,7 +159,7 @@ That boundary is the product thesis, not a caveat bolted onto it. Verifying prov
 ### The verifier is itself tested — and it was wrong
 
 A verification claim is only worth what the verifier is worth, so it now has a suite of
-its own (22 of the 40 cases in `npm test`, which runs in CI). Most of them are attempts to get a fabricated
+its own (25 of the 48 cases in `npm test`, which runs in CI). Most of them are attempts to get a fabricated
 citation past it: invented filenames, lines past end-of-file, line 0, quotes that
 appear nowhere, and one invented sentence swept across **every line of every file** with
 the assertion that nothing accepts it.
